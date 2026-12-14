@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>알긴산 캡슐의 색소 방출 비교</title>
+<meta name="claude:search" content="고등학교 화학·정보 융합 탐구를 휴대폰으로 보는 소개 페이지. 알긴산 캡슐에서 색소가 퍼지는 정도를 채도로 재어 꺾은선 그래프로 보여 준다. 점을 누르면 값이 보이고, 색을 숫자로 바꾸는 계산을 막대를 움직여 직접 해 볼 수 있다. 확인한 것과 한계도 정리했다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 설계: 휴대폰 한 줄 세로 읽기. 실제로 잰 용액 색(청록)을 강조색으로 쓴다. */
+  :root {
+    color-scheme: light;
+    --bg: #f3f6f7;      /* 바탕 */
+    --card: #ffffff;    /* 흰 판 */
+    --text: #17242a;    /* 본문 글씨 */
+    --sub: #5a6b72;     /* 보조 글씨 */
+    --line: #d9e1e4;    /* 테두리·눈금선 */
+    --accent: #1f6f80;  /* 강조색 */
+    --tint: #e4f1f3;    /* 옅은 강조 바탕 */
+    --c1: #257de0; --c2: #f47230; --c3: #00b894;   /* 그래프 선 색 */
+    --font: "IBM Plex Sans KR", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; --bg:#10181b; --card:#1a2529; --text:#e8eef0; --sub:#9db0b7;
+      --line:#31424a; --accent:#6fc3d4; --tint:#20343a; --c1:#338ced; --c2:#e76624; --c3:#00a888; }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; --bg:#10181b; --card:#1a2529; --text:#e8eef0; --sub:#9db0b7;
+    --line:#31424a; --accent:#6fc3d4; --tint:#20343a; --c1:#338ced; --c2:#e76624; --c3:#00a888; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.65; }
+  main { max-width: 600px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
+  h1, h2 { text-wrap: balance; margin: 0; line-height: 1.35; }
+  h2 { font-size: 19px; margin-bottom: 8px; }
+  p { margin: 0 0 8px; }
+  .num { color: var(--accent); font-weight: 700; font-size: 13px; letter-spacing: .04em; display: block; margin-bottom: 2px; }
+  .small { font-size: 14px; color: var(--sub); }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+  <!-- ① 머리말: 무엇을 한 탐구인지 -->
+  <style>
+    header { padding: 8px 2px 0; }
+    .tag { display: inline-block; background: var(--tint); color: var(--accent); font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 99px; margin-bottom: 10px; }
+    h1 { font-size: 26px; margin-bottom: 8px; }
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .jump a { font-size: 14px; color: var(--accent); text-decoration: none; border: 1px solid var(--line); background: var(--card); padding: 5px 12px; border-radius: 99px; }
+    .jump a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  </style>
+  <header>
+    <span class="tag">고2 화학·정보 융합 탐구 · High Chemi</span>
+    <h1>약을 천천히 내보내는 캡슐, 모형으로 알아보기</h1>
+    <p>몸속에서 약을 조금씩 오래 내보내는 기술을 지속형 방출이라고 합니다. 우리는 알긴산 캡슐과 식용 색소로 모형을 만들어, 무엇이 색소가 나오는 빠르기를 바꾸는지 살펴보았습니다.</p>
+    <nav class="jump" aria-label="바로 가기">
+      <a href="#how">실험 방법</a><a href="#try">색을 숫자로</a><a href="#g1">농도 그래프</a><a href="#g2">온도 그래프</a><a href="#result">알게 된 것</a>
+    </nav>
+  </header>
+
+  <!-- ② 실험 방법 -->
+  <style>
+    .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+    .steps li { display: flex; gap: 12px; align-items: flex-start; }
+    .steps b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--card); display: grid; place-items: center; font-size: 14px; }
+    .eq { background: var(--tint); border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 15px; }
+  </style>
+  <section id="how">
+    <span class="num">실험 방법</span>
+    <h2>이렇게 실험했습니다</h2>
+    <ol class="steps">
+      <li><b>1</b><span>색소를 섞은 알긴산 나트륨 용액을 젖산칼슘 용액에 떨어뜨려 캡슐을 만듭니다.</span></li>
+      <li><b>2</b><span>캡슐을 컵에 넣고 15분, 30분, 45분, 60분에 사진을 찍습니다.</span></li>
+      <li><b>3</b><span>사진에서 용액의 두 지점(가운데, 오른쪽 아래) 색을 재고, 채도의 평균을 구합니다.</span></li>
+    </ol>
+    <p class="eq">캡슐이 생기는 반응: 알긴산 나트륨 + 칼슘 이온(Ca²⁺) → 알긴산 칼슘(젤) + 나트륨 이온(Na⁺)<br><span class="small">칼슘 이온이 알긴산 사슬 사이를 이어 주어 그물 같은 막이 됩니다.</span></p>
+  </section>
+
+  <!-- ③ 색을 숫자로: 직접 해 보기 -->
+  <style>
+    .swatch { height: 64px; border-radius: 10px; border: 1px solid var(--line); margin: 10px 0; }
+    .slider { display: grid; grid-template-columns: 52px 1fr 40px; align-items: center; gap: 10px; font-size: 14px; }
+    .slider input { width: 100%; accent-color: var(--accent); height: 28px; }
+    .slider output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .calc { background: var(--tint); border-radius: 10px; padding: 12px; margin-top: 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .calc strong { font-size: 22px; color: var(--accent); }
+    button { font: inherit; font-size: 14px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; }
+    button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); }
+  </style>
+  <section id="try">
+    <span class="num">직접 해 보기</span>
+    <h2>색을 숫자로 바꾸는 법</h2>
+    <p>눈으로 보면 진하다, 연하다 정도만 말할 수 있습니다. 그래서 색을 이루는 빨강·초록·파랑 값으로 채도(색의 선명함)를 계산했습니다. 막대를 움직여 보세요.</p>
+    <div class="swatch" id="swatch"></div>
+    <div class="slider"><label for="sr">빨강 R</label><input type="range" id="sr" min="0" max="255" value="130"><output id="or">130</output></div>
+    <div class="slider"><label for="sg">초록 G</label><input type="range" id="sg" min="0" max="255" value="182"><output id="og">182</output></div>
+    <div class="slider"><label for="sb">파랑 B</label><input type="range" id="sb" min="0" max="255" value="193"><output id="ob">193</output></div>
+    <div class="calc" id="calc" aria-live="polite"></div>
+    <p style="margin-top:10px"><button id="reset">우리가 잰 색으로 되돌리기</button></p>
+    <p class="small">처음 색은 4차시 60분, B 컵 가운데에서 실제로 잰 값(130, 182, 193)입니다.</p>
+  </section>
+
+  <!-- ④ 그래프 1: 농도 -->
+  <style>
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin: 6px 0 4px; }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend svg { width: 16px; height: 16px; }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .readout { background: var(--tint); border-radius: 8px; padding: 7px 10px; font-size: 14px; margin: 4px 0 10px; min-height: 36px; }
+    .read { border-left: 4px solid var(--accent); padding-left: 10px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; font-size: 14px; color: var(--accent); font-weight: 500; padding: 4px 0; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; white-space: nowrap; }
+    th { background: var(--tint); font-weight: 500; }
+    td.avg { font-weight: 700; }
+  </style>
+  <section id="g1">
+    <span class="num">실험 1</span>
+    <h2>젖산칼슘 농도를 바꾸면?</h2>
+    <p class="small">캡슐을 만들 때 쓴 젖산칼슘 용액의 농도만 1%, 2%, 3%로 다르게 했습니다.</p>
+    <div class="legend" id="legend3"></div>
+    <div class="chart" id="chart3"></div>
+    <p class="readout" id="read3">점을 누르면 값이 여기에 보입니다.</p>
+    <p class="read">30분부터는 농도가 높은 캡슐일수록 채도가 낮았습니다. 60분에 1%는 34.0%, 3%는 19.5%였습니다.</p>
+    <details><summary>숫자 표 보기</summary><div class="scroll"><table id="table3"></table></div></details>
+  </section>
+
+  <!-- ⑤ 그래프 2: 온도 -->
+  <section id="g2">
+    <span class="num">실험 2</span>
+    <h2>온도를 바꾸면?</h2>
+    <p class="small">젖산칼슘 2%로 만든 캡슐을 실내 온도(14℃)의 용액과 37℃로 맞춘 용액에 넣었습니다. A는 캡슐 없이 색소를 바로 넣은 컵입니다.</p>
+    <p><button id="toggleA" aria-pressed="false">A 색소 바로 넣음 함께 보기</button></p>
+    <div class="legend" id="legend4"></div>
+    <div class="chart" id="chart4"></div>
+    <p class="readout" id="read4">점을 누르면 값이 여기에 보입니다.</p>
+    <p class="read">37℃ 쪽이 네 번 모두 조금 높았지만, 차이는 1.5~3%p로 작았습니다. 버튼을 눌러 A와 비교하면 캡슐이 색소를 얼마나 붙잡고 있는지 보입니다.</p>
+    <details><summary>숫자 표 보기</summary><div class="scroll"><table id="table4"></table></div></details>
+  </section>
+
+  <!-- ⑥ 차이의 크기 비교 -->
+  <style>
+    .bars { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .bar-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+    .bar-top b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .track { height: 12px; background: var(--tint); border-radius: 0 4px 4px 0; margin-top: 4px; }
+    .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+    .fill.ref { background: var(--sub); }
+  </style>
+  <section id="size">
+    <span class="num">비교</span>
+    <h2>그 차이는 얼마나 큰가</h2>
+    <p class="small">차이가 의미 있는지 보려고, 같은 컵 안에서 찍는 곳만 달라도 생기는 차이와 견주었습니다. (60분 기준, 단위 %p)</p>
+    <div class="bars">
+      <div><div class="bar-top"><span>농도 차이 (1% 와 3%)</span><b>14.5</b></div><div class="track"><div class="fill" style="width:96.7%"></div></div></div>
+      <div><div class="bar-top"><span>온도 차이 (14℃ 와 37℃)</span><b>3.0</b></div><div class="track"><div class="fill" style="width:20%"></div></div></div>
+      <div><div class="bar-top"><span>한 컵 안, 찍는 곳의 차이 (최대)</span><b>6.0</b></div><div class="track"><div class="fill ref" style="width:40%"></div></div></div>
+      <div><div class="bar-top"><span>같은 2% 캡슐, 실험한 날의 차이</span><b>9.5</b></div><div class="track"><div class="fill ref" style="width:63.3%"></div></div></div>
+    </div>
+  </section>
+
+  <!-- ⑦ 알게 된 것과 한계 -->
+  <style>
+    .finds { display: flex; flex-direction: column; gap: 10px; }
+    .find { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 99px; margin-bottom: 4px; border: 1.5px solid var(--accent); color: var(--accent); }
+    .chip.solid { background: var(--accent); color: var(--card); }
+    .chip.dash { border-style: dashed; color: var(--sub); border-color: var(--sub); }
+    .find p { margin: 0; font-size: 15px; }
+    ul.limits { margin: 0; padding-left: 20px; font-size: 15px; }
+    ul.limits li { margin-bottom: 4px; }
+    footer { font-size: 13px; color: var(--sub); padding: 0 4px; }
+  </style>
+  <section id="result">
+    <span class="num">정리</span>
+    <h2>알게 된 것</h2>
+    <div class="finds">
+      <div class="find"><span class="chip solid">확인한 것</span><p>캡슐에 넣은 색소는 바로 넣은 색소보다 훨씬 천천히 퍼졌습니다. 60분에 바로 넣은 컵은 86.0%, 캡슐을 넣은 컵은 31.0%와 34.0%였습니다.</p></div>
+      <div class="find"><span class="chip">가능성을 본 것</span><p>젖산칼슘 농도가 높을수록 색소가 덜 나오는 경향이 보였습니다. 차이(14.5%p)가 찍는 곳에 따른 차이(6%p)보다 컸습니다.</p></div>
+      <div class="find"><span class="chip dash">아직 알 수 없는 것</span><p>온도의 영향입니다. 37℃ 쪽이 조금 높았지만 차이(최대 3%p)가 찍는 곳에 따른 차이보다 작아서, 온도 때문이라고 말하기 어렵습니다.</p></div>
+    </div>
+  </section>
+
+  <section id="limit">
+    <span class="num">한계</span>
+    <h2>이 실험에서 조심할 점</h2>
+    <ul class="limits">
+      <li>조건마다 캡슐이 하나뿐이었고, 반복 실험을 하지 못했습니다.</li>
+      <li>37℃는 시작할 때 맞춘 온도이며, 실험하는 동안 유지하지 못했습니다.</li>
+      <li>채도는 색의 선명함을 나타내는 값이며 색소의 양을 직접 뜻하지는 않습니다.</li>
+      <li>실험 1과 실험 2는 실험한 날이 달라서 숫자를 바로 견줄 수 없습니다.</li>
+    </ul>
+  </section>
+
+  <footer>측정값을 넣어 HTML·JavaScript로 만든 페이지입니다(바이브코딩 활용). 평균은 코드에서 (가운데 + 오른쪽 아래) ÷ 2로 계산했습니다.</footer>
+</main>
+
+<script>
+/* ============================================================
+   1. 데이터 — 우리가 직접 잰 숫자만 적는다 (새 숫자를 만들지 않는다)
+   ============================================================ */
+const 시간 = [15, 30, 45, 60];   // 지난 시간(분)
+
+// 3차시(실험 1): 이미 두 지점 평균을 낸 값
+const 삼차시 = [
+  { 이름: "젖산칼슘 1%", 짧게: "1%", 색: "var(--c1)", 모양: "원",   값: [15.5, 28.5, 34.5, 34.0] },
+  { 이름: "젖산칼슘 2%", 짧게: "2%", 색: "var(--c2)", 모양: "네모", 값: [14.0, 17.5, 22.5, 21.5] },
+  { 이름: "젖산칼슘 3%", 짧게: "3%", 색: "var(--c3)", 모양: "세모", 값: [16.0, 10.5, 17.0, 19.5] },
+];
+
+// 4차시(실험 2): 가운데 지점과 오른쪽 아래 지점을 따로 적는다 (평균은 아래에서 계산)
+const 사차시원본 = [
+  { 이름: "B 캡슐 14℃",      짧게: "B", 색: "var(--c1)", 모양: "원",   가운데: [9, 22, 31, 34],     오른쪽아래: [10, 19, 27, 28] },
+  { 이름: "C 캡슐 37℃",      짧게: "C", 색: "var(--c2)", 모양: "네모", 가운데: [12, 22, 32, 33],    오른쪽아래: [13, 22, 31, 35] },
+  { 이름: "A 색소 바로 넣음", 짧게: "A", 색: "var(--c3)", 모양: "세모", 가운데: [95, 100, 100, 98], 오른쪽아래: [63, 77, 71, 74] },
+];
+
+/* ============================================================
+   2. 평균을 계산하는 부분
+      평균 = (가운데 + 오른쪽 아래) ÷ 2
+      예) B 60분 = (34 + 28) ÷ 2 = 31.0
+   ============================================================ */
+const 사차시 = 사차시원본.map(function (조건) {
+  const 평균 = 조건.가운데.map(function (가운데값, i) {
+    return (가운데값 + 조건.오른쪽아래[i]) / 2;
+  });
+  return { ...조건, 값: 평균 };
+});
+
+/* ============================================================
+   3. 채도를 계산하는 부분 (컬러피커의 HSL 가운데 숫자 S와 같은 식)
+      밝은 색: (최댓값 − 최솟값) ÷ (510 − 최댓값 − 최솟값) × 100
+      어두운 색: (최댓값 − 최솟값) ÷ (최댓값 + 최솟값) × 100
+   ============================================================ */
+function 채도계산(r, g, b) {
+  const 최대 = Math.max(r, g, b), 최소 = Math.min(r, g, b);
+  const 밝은색 = 최대 + 최소 > 255;
+  const 나누는수 = 밝은색 ? 510 - 최대 - 최소 : 최대 + 최소;
+  const 채도 = 나누는수 === 0 ? 0 : (최대 - 최소) / 나누는수 * 100;   // 흰색·검은색은 0
+  return { 최대: 최대, 최소: 최소, 밝은색: 밝은색, 나누는수: 나누는수, 채도: 채도 };
+}
+
+function 색바꾸기() {
+  const r = +document.getElementById("sr").value;
+  const g = +document.getElementById("sg").value;
+  const b = +document.getElementById("sb").value;
+  document.getElementById("or").textContent = r;
+  document.getElementById("og").textContent = g;
+  document.getElementById("ob").textContent = b;
+  document.getElementById("swatch").style.background = `rgb(${r}, ${g}, ${b})`;
+  const 결과 = 채도계산(r, g, b);
+  const 식 = 결과.밝은색 ? `510 − ${결과.최대} − ${결과.최소}` : `${결과.최대} + ${결과.최소}`;
+  document.getElementById("calc").innerHTML =
+    `가장 큰 값 ${결과.최대}, 가장 작은 값 ${결과.최소}<br>` +
+    `(${결과.최대} − ${결과.최소}) ÷ (${식}) × 100<br>` +
+    `= ${결과.최대 - 결과.최소} ÷ ${결과.나누는수} × 100 = <strong>채도 ${Math.round(결과.채도)}%</strong>`;
+}
+["sr", "sg", "sb"].forEach(function (id) { document.getElementById(id).addEventListener("input", 색바꾸기); });
+document.getElementById("reset").addEventListener("click", function () {
+  document.getElementById("sr").value = 130;
+  document.getElementById("sg").value = 182;
+  document.getElementById("sb").value = 193;
+  색바꾸기();
+});
+색바꾸기();
+
+/* ============================================================
+   4. 그래프를 그리는 함수 (SVG라는 그림 언어로 직접 그린다)
+      상자: 그래프 자리 id / 조건들: 그릴 선 / 최대: 세로축 끝(40 또는 100) / 안내: 값이 보일 자리 id
+   ============================================================ */
+function 그래프그리기(상자, 조건들, 최대, 안내) {
+  const 폭 = 360, 높이 = 290;                             // 휴대폰 화면에 맞춘 크기
+  const 왼 = 44, 오 = 34, 위 = 14, 아래 = 46;             // 여백
+  const 그림폭 = 폭 - 왼 - 오, 그림높이 = 높이 - 위 - 아래;
+
+  // 숫자를 화면 위치로 바꾸는 식
+  const x자리 = function (분) { return 왼 + ((분 - 8) / 56) * 그림폭; };
+  const y자리 = function (채도) { return 위 + 그림높이 - (채도 / 최대) * 그림높이; };
+
+  let 그림 = "";
+
+  // (1) 가로 눈금선과 세로축 숫자
+  const 간격 = 최대 === 100 ? 20 : 10;
+  for (let v = 0; v <= 최대; v += 간격) {
+    그림 += `<line x1="${왼}" x2="${왼 + 그림폭}" y1="${y자리(v)}" y2="${y자리(v)}" stroke="var(--line)"/>`;
+    그림 += `<text x="${왼 - 7}" y="${y자리(v) + 4}" text-anchor="end" font-size="12" fill="var(--sub)">${v}</text>`;
+  }
+  // (2) 가로축 숫자와 축 이름
+  시간.forEach(function (분) {
+    그림 += `<text x="${x자리(분)}" y="${위 + 그림높이 + 18}" text-anchor="middle" font-size="12" fill="var(--sub)">${분}</text>`;
+  });
+  그림 += `<text x="${왼 + 그림폭 / 2}" y="${높이 - 6}" text-anchor="middle" font-size="12.5" fill="var(--text)">지난 시간(분)</text>`;
+  그림 += `<text transform="translate(12 ${위 + 그림높이 / 2}) rotate(-90)" text-anchor="middle" font-size="12.5" fill="var(--text)">평균 채도(%)</text>`;
+
+  // (3) 선 끝에 적을 짧은 이름의 위치 — 서로 겹치지 않게 최소 14만큼 띄운다
+  const 이름표 = 조건들.map(function (조건) { return { 조건: 조건, y: y자리(조건.값[3]) }; });
+  이름표.sort(function (a, b) { return a.y - b.y; });
+  for (let i = 1; i < 이름표.length; i++) {
+    if (이름표[i].y - 이름표[i - 1].y < 14) 이름표[i].y = 이름표[i - 1].y + 14;
+  }
+
+  // (4) 꺾은선 — 잰 점끼리만 곧은 선으로 잇는다 (추세선·예측선 없음)
+  조건들.forEach(function (조건) {
+    const 점들 = 조건.값.map(function (v, i) { return x자리(시간[i]) + "," + y자리(v); }).join(" ");
+    그림 += `<polyline points="${점들}" fill="none" stroke="${조건.색}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  이름표.forEach(function (표) {
+    그림 += `<text x="${x자리(60) + 10}" y="${표.y + 4}" font-size="12.5" font-weight="700" fill="var(--text)">${표.조건.짧게}</text>`;
+  });
+
+  // (5) 점 — 조건마다 모양이 다르다. 누르거나 마우스를 올리면 값이 보인다
+  조건들.forEach(function (조건) {
+    조건.값.forEach(function (v, i) {
+      const x = x자리(시간[i]), y = y자리(v);
+      const 설명 = `${조건.이름} · ${시간[i]}분 · 채도 ${v.toFixed(1)}%`;
+      그림 += 점모양(조건.모양, x, y, 조건.색);
+      // 눈에 보이지 않는 큰 원: 손가락으로 누르기 쉽게 범위를 넓혀 준다
+      그림 += `<circle cx="${x}" cy="${y}" r="15" fill="transparent" data-tip="${설명}" data-read="${안내}"><title>${설명}</title></circle>`;
+    });
+  });
+
+  document.getElementById(상자).innerHTML =
+    `<svg viewBox="0 0 ${폭} ${높이}" role="img" aria-label="시간에 따른 평균 채도 꺾은선 그래프">${그림}</svg>`;
+}
+
+// 점 하나를 그리는 함수 (원, 네모, 세모)
+function 점모양(모양, x, y, 색) {
+  const 테두리 = `fill="${색}" stroke="var(--card)" stroke-width="2"`;
+  if (모양 === "네모") return `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" ${테두리}/>`;
+  if (모양 === "세모") return `<polygon points="${x},${y - 7} ${x + 6.5},${y + 5} ${x - 6.5},${y + 5}" ${테두리}/>`;
+  return `<circle cx="${x}" cy="${y}" r="5.5" ${테두리}/>`;
+}
+
+// 어떤 색·모양이 어떤 조건인지 적는 함수
+function 범례그리기(상자, 조건들) {
+  document.getElementById(상자).innerHTML = 조건들.map(function (조건) {
+    return `<span><svg viewBox="0 0 20 20">${점모양(조건.모양, 10, 10, 조건.색)}</svg>${조건.이름}</span>`;
+  }).join("");
+}
+
+/* ============================================================
+   5. 표를 만드는 함수 — 그래프와 똑같은 숫자를 표로 보여 준다
+   ============================================================ */
+function 삼차시표() {
+  let 줄 = "<tr><th>시간(분)</th>" + 삼차시.map(function (c) { return `<th>${c.이름}</th>`; }).join("") + "</tr>";
+  시간.forEach(function (분, i) {
+    줄 += `<tr><th>${분}</th>` + 삼차시.map(function (c) { return `<td>${c.값[i].toFixed(1)}</td>`; }).join("") + "</tr>";
+  });
+  document.getElementById("table3").innerHTML = 줄;
+}
+
+function 사차시표() {
+  let 줄 = "<tr><th>조건</th><th>시간(분)</th><th>가운데</th><th>오른쪽 아래</th><th>평균</th><th>차이</th></tr>";
+  // 표에서는 A → B → C 순서로 보여 준다
+  [사차시[2], 사차시[0], 사차시[1]].forEach(function (c) {
+    시간.forEach(function (분, i) {
+      const 차이 = Math.abs(c.가운데[i] - c.오른쪽아래[i]);
+      줄 += "<tr>" + (i === 0 ? `<th rowspan="4">${c.이름}</th>` : "") +
+            `<td>${분}</td><td>${c.가운데[i]}</td><td>${c.오른쪽아래[i]}</td><td class="avg">${c.값[i].toFixed(1)}</td><td>${차이}</td></tr>`;
+    });
+  });
+  document.getElementById("table4").innerHTML = 줄;
+}
+
+/* ============================================================
+   6. 실제로 화면에 그리기 + 버튼 + 점을 눌렀을 때 값 보여 주기
+   ============================================================ */
+let A보기 = false;   // 처음에는 A를 숨긴다
+
+function 사차시그리기() {
+  // A를 볼 때는 세로축을 0~100으로, 안 볼 때는 0~40으로
+  const 보일조건 = A보기 ? 사차시 : 사차시.slice(0, 2);
+  그래프그리기("chart4", 보일조건, A보기 ? 100 : 40, "read4");
+  범례그리기("legend4", 보일조건);
+}
+
+범례그리기("legend3", 삼차시);
+그래프그리기("chart3", 삼차시, 40, "read3");
+삼차시표();
+사차시그리기();
+사차시표();
+
+const 버튼 = document.getElementById("toggleA");
+버튼.addEventListener("click", function () {
+  A보기 = !A보기;
+  버튼.setAttribute("aria-pressed", A보기);
+  버튼.textContent = A보기 ? "A 색소 바로 넣음 숨기기" : "A 색소 바로 넣음 함께 보기";
+  사차시그리기();
+});
+
+// 점을 누르거나(휴대폰) 마우스를 올리면(컴퓨터) 그래프 아래 칸에 값을 적는다
+function 값보이기(e) {
+  const 글 = e.target.getAttribute && e.target.getAttribute("data-tip");
+  if (글) document.getElementById(e.target.getAttribute("data-read")).textContent = 글;
+}
+document.addEventListener("click", 값보이기);
+document.addEventListener("mouseover", 값보이기);
+</script>
+</body>
+</html>
